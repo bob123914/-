@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0e13" />
+  <title>Расписание · 11Б</title>
+  <style>
+    :root {
+      --bg: #0d0e13;
+      --surface: #171821;
+      --surface-2: #1e202b;
+      --accent: #7c8cff;
+      --text: #f3f4f8;
+      --muted: #8e92a4;
+      --border: rgba(255, 255, 255, 0.07);
+      --chip-sleep: rgba(250, 204, 21, 0.14);
+      --chip-sleep-text: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 44px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .row-pills {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .weeks {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .days {
+      grid-template-columns: repeat(5, 1fr);
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #0d0e13;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .first-label {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .first-main {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lesson-card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .time-col {
+      min-width: 52px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .time-start {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .time-end {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .lesson-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lesson-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge-sleep {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--chip-sleep);
+      color: var(--chip-sleep-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .gap-note {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 6px 8px 14px;
+    }
+
+    .notify-bar {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .notify-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="selectToday()">📅</button>
+      <button class="icon-btn" onclick="showInfo()">•••</button>
+    </div>
+
+    <h1>Расписание</h1>
+    <div class="subtitle" id="subtitle">11Б · вторник · очно</div>
+
+    <div class="row-pills weeks" id="weekPills"></div>
+    <div class="row-pills days" id="dayPills"></div>
+
+    <div id="firstLessonBox" class="card"></div>
+    <div id="scheduleList"></div>
+
+    <div class="notify-bar">
+      <button class="notify-btn" onclick="enableBrowserNotifications()">🔔 Уведомления</button>
+      <button class="notify-btn" onclick="testNotification()">Тест пуша</button>
+    </div>
+  </div>
+
+  <script>
+    const weeks = [1, 2, 3, 4];
+    const days = [
+      { id: "mon", label: "Пн", name: "понедельник" },
+      { id: "tue", label: "Вт", name: "вторник" },
+      { id: "wed", label: "Ср", name: "среда" },
+      { id: "thu", label: "Чт", name: "четверг" },
+      { id: "fri", label: "Пт", name: "пятница" }
+    ];
+
+    const scheduleData = {
+      mon: [
+        { start: "08:00", end: "08:40", subject: "Математика за страницами шк. программы", meta: "каб. 203 · Верижникова Е.А.", sleep: true },
+        { start: "08:50", end: "09:30", subject: "Литература", meta: "1 урок · каб. 307 · Сокуренко В.В.", sleep: false },
+        { start: "09:45", end: "10:25", subject: "Литература", meta: "2 урок · каб. 307 · Сокуренко В.В.", sleep: false },
+        { start: "10:40", end: "11:20", subject: "Информатика (профиль)", meta: "3 урок · каб. 305 · Степанов В.В.", sleep: false },
+        { start: "11:35", end: "12:15", subject: "Информатика (профиль)", meta: "4 урок · каб. 305 · Степанов В.В.", sleep: false },
+        { start: "12:30", end: "13:10", subject: "Вероятность", meta: "5 урок · каб. 311 · Верижникова Е.А.", sleep: false },
+        { start: "13:20", end: "14:00", subject: "Английский", meta: "6 урок · каб. 100 · Коваленко Е.А.", sleep: false },
+        { start: "14:15", end: "14:55", subject: "История база", meta: "7 урок · каб. 210 · Лебедева С.В.", sleep: false },
+        { gap: "Окно 15:10–15:50 — урока нет" }
+      ],
+      tue: [
+        { gap: "Окно 08:00–08:40 (1 урок) — урока нет, можно поспать 😌" },
+        { start: "08:50", end: "09:30", subject: "Английский", meta: "2 урок · каб. 100 · Коваленко Е.А.", sleep: false },
+        { gap: "Окно 09:45–10:25 (3 урок) — урока нет" },
+        { start: "10:40", end: "11:20", subject: "Геом профиль", meta: "4 урок · каб. 301 · Верижникова Е.А.", sleep: false },
+        { start: "11:35", end: "12:15", subject: "Инф профиль", meta: "5 урок · каб. 305 · Степанов В.В.", sleep: false },
+        { start: "12:30", end: "13:10", subject: "Инф профиль", meta: "6 урок · каб. 305 · Степанов В.В.", sleep: false },
+        { start: "13:20", end: "14:00", subject: "ОБЗР", meta: "7 урок · каб. 04 · Лемешкин", sleep: false },
+        { start: "14:15", end: "14:55", subject: "Ист база", meta: "8 урок · каб. 210 · Лебедева С.В.", sleep: false }
+      ],
+      wed: [
+        { start: "08:00", end: "08:40", subject: "Физкультура", meta: "1 урок · спортзал · Корытина Н.И.", sleep: true },
+        { start: "08:50", end: "09:30", subject: "Биол база", meta: "2 урок · каб. 311 · Кириленко А.А.", sleep: false },
+        { start: "09:45", end: "10:25", subject: "Алг проф", meta: "3 урок · каб. 203 · Верижникова Е.А.", sleep: false },
+        { start: "10:40", end: "11:20", subject: "Алг проф", meta: "4 урок · каб. 203 · Верижникова Е.А.", sleep: false },
+        { start: "11:35", end: "12:15", subject: "Рус", meta: "5 урок · каб. 307 · Сокуренко В.В.", sleep: false },
+        { start: "12:30", end: "13:10", subject: "Рус", meta: "6 урок · каб. 307 · Сокуренко В.В.", sleep: false },
+        { start: "13:20", end: "14:00", subject: "Геогр", meta: "7 урок · каб. 309 · Комкова С.А.", sleep: false }
+      ],
+      thu: [
+        { gap: "Окно 08:00–08:40 (1 урок) — урока нет, можно поспать 😌" },
+        { gap: "Окно 08:50–09:30 (2 урок) — урока нет" },
+        { start: "09:45", end: "10:25", subject: "Геом профиль", meta: "3 урок · каб. 210 · Верижникова Е.А.", sleep: false },
+        { start: "10:40", end: "11:20", subject: "Геом профиль", meta: "4 урок · каб. 210 · Верижникова Е.А.", sleep: false },
+        { start: "11:35", end: "12:15", subject: "Лит", meta: "5 урок · каб. 307 · Сокуренко В.В.", sleep: false },
+        { start: "12:30", end: "13:10", subject: "Общ база", meta: "6 урок · каб. 210 · Лебедева С.В.", sleep: false },
+        { gap: "Окно 13:20–14:00 (7 урок) — урока нет" },
+        { start: "14:15", end: "14:55", subject: "Физика база", meta: "8 урок · каб. 302 · Усачев Р.А.", sleep: false }
+      ],
+      fri: [
+        { start: "08:00", end: "08:40", subject: "Физика база", meta: "1 урок · каб. 302 · Усачев Р.А.", sleep: true },
+        { start: "08:50", end: "09:30", subject: "Алг проф", meta: "2 урок · каб. 212 · Верижникова Е.А.", sleep: false },
+        { gap: "Окно 09:45–10:25 (3 урок) — урока нет" },
+        { start: "10:40", end: "11:20", subject: "Алг проф", meta: "4 урок · каб. 212 · Верижникова Е.А.", sleep: false },
+        { start: "11:35", end: "12:15", subject: "Англ", meta: "5 урок · каб. 100 · Коваленко Е.А.", sleep: false },
+        { start: "12:30", end: "13:10", subject: "Химия база", meta: "6 урок · каб. 301 · Понамаренко О.В.", sleep: false },
+        { start: "13:20", end: "14:00", subject: "Общ база", meta: "7 урок · каб. 210 · Лебедева С.В.", sleep: false },
+        { start: "14:15", end: "14:55", subject: "Физкультура", meta: "8 урок · спортзал · Корытина Н.И.", sleep: false }
+      ]
+    };
+
+    let selectedWeek = 1;
+    let selectedDay = getTodayKey();
+
+    function getTodayKey() {
+      const map = ["mon", "mon", "tue", "wed", "thu", "fri", "mon"];
+      return map[new Date().getDay()];
+    }
+
+    function selectToday() {
+      selectedDay = getTodayKey();
+      render();
+    }
+
+    function render() {
+      document.getElementById("weekPills").innerHTML = weeks.map(w =>
+        `<button class="pill ${w === selectedWeek ? "active" : ""}" onclick="setWeek(${w})">${w} нед.</button>`
+      ).join("");
+
+      document.getElementById("dayPills").innerHTML = days.map(d =>
+        `<button class="pill ${d.id === selectedDay ? "active" : ""}" onclick="setDay('${d.id}')">${d.label}</button>`
+      ).join("");
+
+      const dayObj = days.find(d => d.id === selectedDay);
+      document.getElementById("subtitle").textContent = `11Б · ${dayObj.name} · очно`;
+
+      const items = scheduleData[selectedDay] || [];
+      const firstLesson = items.find(x => x.subject);
+
+      document.getElementById("firstLessonBox").innerHTML = firstLesson
+        ? `<div class="first-label">Первое нужное занятие</div>
+           <div class="first-main">${firstLesson.start} · ${firstLesson.subject} 😌</div>`
+        : `<div class="first-main">Уроков нет 🎉</div>`;
+
+      document.getElementById("scheduleList").innerHTML = items.map(item => {
+        if (item.gap) {
+          return `<div class="gap-note">${item.gap}</div>`;
+        }
+        return `
+          <div class="card lesson-card">
+            <div class="time-col">
+              <div class="time-start">${item.start}</div>
+              <div class="time-end">${item.end}</div>
+            </div>
+            <div>
+              <div class="lesson-title">${item.subject}</div>
+              <div class="lesson-meta">${item.meta}</div>
+              ${item.sleep ? `<div class="badge-sleep">😌 можно поспать</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setWeek(w) {
+      selectedWeek = w;
+      render();
+    }
+
+    function setDay(d) {
+      selectedDay = d;
+      render();
+    }
+
+    async function enableBrowserNotifications() {
+      if (!("Notification" in window)) {
+        alert("Этот браузер не поддерживает уведомления.");
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      alert(permission === "granted" ? "Уведомления разрешены!" : "Уведомления не разрешены.");
+    }
+
+    function testNotification() {
+      const items = scheduleData[selectedDay] || [];
+      const first = items.find(x => x.subject);
+      if (Notification.permission === "granted") {
+        new Notification("Расписание · 11Б", {
+          body: first ? `Первый урок: ${first.start} — ${first.subject}` : "Сегодня уроков нет"
+        });
+      } else {
+        alert("Сначала нажми «Уведомления».");
+      }
+    }
+
+    function showInfo() {
+      alert("Обновлено: убрано окно 14:00–14:15 в пн, биология в ср — каб. 311, в чт 1-й урок — окно.");
+    }
+
+    render();
+  </script>
+</body>
+</html>
