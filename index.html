@@ -76,10 +76,6 @@
       margin-bottom: 12px;
     }
 
-    .weeks {
-      grid-template-columns: repeat(4, 1fr);
-    }
-
     .days {
       grid-template-columns: repeat(5, 1fr);
       margin-bottom: 20px;
@@ -109,23 +105,6 @@
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 12px;
-    }
-
-    .first-label {
-      font-size: 11px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    .first-main {
-      font-size: 20px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .lesson-card {
@@ -208,12 +187,10 @@
     </div>
 
     <h1>Расписание</h1>
-    <div class="subtitle" id="subtitle">11Б · вторник · очно</div>
+    <div class="subtitle" id="subtitle">11Б · вторник</div>
 
-    <div class="row-pills weeks" id="weekPills"></div>
     <div class="row-pills days" id="dayPills"></div>
 
-    <div id="firstLessonBox" class="card"></div>
     <div id="scheduleList"></div>
 
     <div class="notify-bar">
@@ -223,7 +200,6 @@
   </div>
 
   <script>
-    const weeks = [1, 2, 3, 4];
     const days = [
       { id: "mon", label: "Пн", name: "понедельник" },
       { id: "tue", label: "Вт", name: "вторник" },
@@ -285,7 +261,6 @@
       ]
     };
 
-    let selectedWeek = 1;
     let selectedDay = getTodayKey();
 
     function getTodayKey() {
@@ -299,24 +274,14 @@
     }
 
     function render() {
-      document.getElementById("weekPills").innerHTML = weeks.map(w =>
-        `<button class="pill ${w === selectedWeek ? "active" : ""}" onclick="setWeek(${w})">${w} нед.</button>`
-      ).join("");
-
       document.getElementById("dayPills").innerHTML = days.map(d =>
         `<button class="pill ${d.id === selectedDay ? "active" : ""}" onclick="setDay('${d.id}')">${d.label}</button>`
       ).join("");
 
       const dayObj = days.find(d => d.id === selectedDay);
-      document.getElementById("subtitle").textContent = `11Б · ${dayObj.name} · очно`;
+      document.getElementById("subtitle").textContent = `11Б · ${dayObj.name}`;
 
       const items = scheduleData[selectedDay] || [];
-      const firstLesson = items.find(x => x.subject);
-
-      document.getElementById("firstLessonBox").innerHTML = firstLesson
-        ? `<div class="first-label">Первое нужное занятие</div>
-           <div class="first-main">${firstLesson.start} · ${firstLesson.subject} 😌</div>`
-        : `<div class="first-main">Уроков нет 🎉</div>`;
 
       document.getElementById("scheduleList").innerHTML = items.map(item => {
         if (item.gap) {
@@ -336,11 +301,6 @@
           </div>
         `;
       }).join("");
-    }
-
-    function setWeek(w) {
-      selectedWeek = w;
-      render();
     }
 
     function setDay(d) {
@@ -370,7 +330,7 @@
     }
 
     function showInfo() {
-      alert("Обновлено: убрано окно 14:00–14:15 в пн, биология в ср — каб. 311, в чт 1-й урок — окно.");
+      alert("11Б · Профиль: информатика и математика, английский (каб. 100).");
     }
 
     render();
